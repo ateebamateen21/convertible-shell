@@ -14,26 +14,26 @@ Item {
     // y: 0
     visible: false
 
-    property real dragOffset: parent ? parent.height : 0
-
-    y: dragOffset
     //properties of the item with id=bottomDrawer
     property bool animating: false
     property bool shown: false
+    property real dragOffset: 0
+    y: parent.height - dragOffset
 
     Component.onCompleted: {
-        bottomDrawer.y = +parent.height;
+        dragOffset = 0;        // hidden
         bottomDrawer.visible = true;
         bottomDrawer.animating = true;
     }
+
     onShownChanged: {
-        bottomDrawer.y = shown ? 0 : +parent.height;
-        console.log("shown changed to: " + shown);
+        dragOffset = shown ? parent.height : 0;
+        console.log(`shown changed to: ${shown}`);
     }
 
     Rectangle {
         anchors.fill: parent
-        color: "#C51e2e80"
+        color: "#C51e2e2e"
     }
 
     //this was for debugging purposes. TO click on the screen to show/hide, we will handle this with a lisgd gesture
@@ -46,16 +46,18 @@ Item {
     Connections {
         target: parent
         function onHeightChanged(): void {
-            if (!bottomDrawer.shown && bottomDrawer.animating) {
-                bottomDrawer.animating = false;
-                bottomDrawer.y = parent.height;
-                bottomDrawer.animating = true;
+            if (bottomDrawer.shown) {
+                dragOffset = parent.height;  // re-anchor to new height
+            } else if (bottomDrawer.animating) {
+                animating = false;
+                dragOffset = 0;
+                animating = true;
             }
         }
-      }
+    }
 
-      // this flickable right now is only for testing purposes to mimic android notification shade behaviour where scrolling the notification scroll area up doesn't trigger the closing of notification shade until the scroll area has reached its bottom.
-      // Currently, this flickable code is making it *too easy* to accidentally close the drawer, we need a stricter threshold kinda thing after the flickable has reached its beginning so normal scrolling doesn't accidentally keeps closing on reaching the top of scrollable area. #TODO
+    // this flickable right now is only for testing purposes to mimic android notification shade behaviour where scrolling the notification scroll area up doesn't trigger the closing of notification shade until the scroll area has reached its bottom.
+    // Currently, this flickable code is making it *too easy* to accidentally close the drawer, we need a stricter threshold kinda thing after the flickable has reached its beginning so normal scrolling doesn't accidentally keeps closing on reaching the top of scrollable area. #TODO
 
     // Flickable {
     //     id: contentFlickable
@@ -86,20 +88,17 @@ Item {
 
     function dragTo(distance): void {
         animating = false;
-
-        dragOffset = Math.max(0, parent.height - distance);
+        dragOffset = Math.max(0, Math.min(parent.height, distance));
     }
 
     function finishDrag(distance): void {
         animating = true;
-
-        const threshold = parent.height / 2;
-
+        const threshold = parent.height / 3;
         if (distance > threshold) {
-            dragOffset = 0;
+            dragOffset = parent.height;  // fully open
             requestOpen();
         } else {
-            dragOffset = parent.height;
+            dragOffset = 0;              // fully hidden
             requestClose();
         }
     }

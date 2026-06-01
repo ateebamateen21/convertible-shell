@@ -34,7 +34,7 @@ ShellRoot {
             //for visualising during development. Remove later
             Rectangle {
                 anchors.fill: parent
-                color: "red"
+                color: "#ff0000"
                 opacity: 0.5
             }
 
@@ -66,7 +66,7 @@ ShellRoot {
             // for visualisation during development
             Rectangle {
                 anchors.fill: parent
-                color: "blue"
+                color: "#0000ff"
                 opacity: 0.5
             }
 
