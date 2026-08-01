@@ -1,4 +1,4 @@
-// /home/ateebamateen/shell/shell.qml
+// /home/ateebam/Projects/convertible-shell/shell.qml
 
 import QtQuick
 import Quickshell
@@ -31,6 +31,8 @@ ShellRoot {
         // this is a very thin strip anchored to the top edge that will handle the sliding in of top curtain
         MultiPointTouchArea {
             id: topEdgeTrigger
+            minimumTouchPoints: 1
+            maximumTouchPoints: 1
             //for visualising during development. Remove later
             Rectangle {
                 anchors.fill: parent
@@ -63,6 +65,8 @@ ShellRoot {
 
         MultiPointTouchArea {
             id: bottomEdgeTrigger
+            minimumTouchPoints: 1
+            maximumTouchPoints: 1
             // for visualisation during development
             Rectangle {
                 anchors.fill: parent
